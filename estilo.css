@@ -41,8 +41,6 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .lugares button::after { content: ''; position: absolute; inset: -6px -2px }
 .lugares button:hover, .lugares button[aria-pressed='true'] { background: var(--cereja); color: var(--branco) }
 .lugares svg { width: 14px; height: 14px; fill: currentColor }
-.lugares.curto button { width: 32px; padding: 0; justify-content: center }
-.lugares.curto span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 .ceu { background-size: cover; background-position: 58% 100%; opacity: 0; transition: opacity 1.2s ease }
 /* Só o período atual é baixado na abertura; os outros entram depois (.pronto) */
 [data-periodo='dia'] [data-ceu='dia'], .pronto [data-ceu='dia'] { background-image: url('assets/porto-lume-dia.webp') }
@@ -51,6 +49,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 [data-periodo='dia'] [data-ceu='dia'],
 [data-periodo='tarde'] [data-ceu='tarde'],
 [data-periodo='noite'] [data-ceu='noite'] { opacity: 1 }
+/* No celular, só o "Conhecer a cidade" */
+@media (max-width: 700px), (max-height: 500px) { .lugares { display: none } }
 
 .anuncio { position: absolute; top: 0; left: 0; right: 0; height: max(240px, min(56%, max(100svh, 540px) - 28vw)); container-type: size }
 /* O céu livre muda com a tela, então logo e texto seguem a altura dele (cqh) */
@@ -58,8 +58,12 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .logo { width: min(84cqw, 112cqh, 640px); height: auto }
 h1 { margin-top: 3cqh; font: italic 600 clamp(44px, 17.5cqh, 96px)/1.05 var(--editorial); letter-spacing: -.035em }
 .anuncio p { margin-top: 1.5cqh; font-size: clamp(16px, 4.2cqh, 21px); line-height: 1.4; font-weight: 600; text-wrap: balance }
-/* Tela larga: o anúncio fica à direita do jacarandá */
-@media (min-aspect-ratio: 5/4) { .anuncio { left: 36% } }
+/* Tela larga: no centro, acima da chaminé (--ceu vem de pagina.js) */
+@media (min-aspect-ratio: 5/4) {
+  .anuncio { height: var(--ceu, 45%) }
+  .anuncio > div { padding-bottom: 2cqh }
+  .logo { width: min(84cqw, 126cqh, 640px) }
+}
 @media (min-width: 600px) and (max-aspect-ratio: 5/4) { .ceu { background-position-x: 74% } }
 
 .anuncio { transition: opacity .4s }

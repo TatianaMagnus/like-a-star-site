@@ -56,14 +56,18 @@ const limitar = (v, min, max) => Math.min(max, Math.max(min, v))
 function enquadrar() {
   const L = abertura.clientWidth
   const A = abertura.clientHeight
-  const escala = Math.max(L / PINTURA[0], A / PINTURA[1])
+  // Tela larga: um pouco maior e puxada para a esquerda, para o jacarandá não encostar no anúncio.
+  const larga = L / A >= 1.25
+  const escala = Math.max(L / PINTURA[0], A / PINTURA[1]) * (larga ? (L / A < 1.75 ? 1.13 : 1.09) : 1)
   const l = PINTURA[0] * escala
   const a = PINTURA[1] * escala
   const lugar = lugares[visitando]
   const zoom = lugar ? (L < 700 ? 1.3 : 1.7) : 1
   // Sem visita: cidade inteira, deslocada para o anúncio ficar no céu livre.
-  let x = -(l - L) * (L >= 600 && L / A < 1.25 ? 0.74 : 0.58)
-  let y = A - a
+  let x = larga ? -Math.min(l - L, l * (innerHeight <= 500 ? 0.2 : 0.14)) : -(l - L) * (L >= 600 ? 0.74 : 0.58)
+  // Tela larga e baixa: desce a pintura um pouco para sobrar mais céu.
+  let y = Math.min(0, A - a + a * 0.06)
+  abertura.style.setProperty('--ceu', `${y + a * 0.483}px`)
   if (lugar) {
     // Celular deitado: cartão ao lado, no lado oposto ao do lugar. Nos outros, embaixo.
     const direita = lugar.x > 0.5
@@ -75,8 +79,9 @@ function enquadrar() {
     const py = lugar.y * a * zoom
     x = limitar((aoLado && direita ? L - largura / 2 : largura / 2) - px, L - l * zoom, 0)
     y = limitar(altura * 0.4 - py, A - a * zoom, 0)
-    // O pino nunca fica atrás do cartão, mesmo que a pintura termine antes da tela.
-    y = Math.min(y, altura - 60 - py)
+    // O lugar nunca fica atrás do cartão, mesmo que a pintura termine antes da tela.
+    // No celular não há pino, então o prédio inteiro precisa aparecer.
+    y = Math.min(y, altura - (grupo.offsetParent ? 60 : a * zoom * 0.15) - py)
   }
   mundo.style.inset = 'auto'
   mundo.style.width = `${l}px`
@@ -84,7 +89,6 @@ function enquadrar() {
   mundo.style.left = mundo.style.top = '0'
   mundo.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`
   mundo.style.setProperty('--inverso', 1 / zoom)
-  grupo.classList.toggle('curto', l * zoom < 1200)
 }
 function visitar(i, quem) {
   const abrindo = visitando < 0
