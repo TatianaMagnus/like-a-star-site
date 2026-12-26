@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR" data-periodo="noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Like a Star · Em breve</title>
+<meta name="description" content="Like a Star é um jogo de moda, vida cotidiana e carreira. Crie sua personagem, monte looks e comece a carreira de modelo. Em breve.">
+<meta name="theme-color" content="#071D28">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Like a Star · Em breve">
+<meta property="og:description" content="Um jogo de moda, vida cotidiana e carreira. Seu look, sua estreia.">
+<meta property="og:url" content="https://likeastar.com.br/">
+<meta property="og:image" content="https://likeastar.com.br/assets/compartilhar.jpg">
+<link rel="canonical" href="https://likeastar.com.br/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="preload" href="assets/fontes/bodoni-moda-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Mesmos horários do jogo: noite até 6h, dia até 12h, tarde até 18h.
+  (function (h) {
+    document.documentElement.dataset.periodo = h < 6 || h >= 18 ? 'noite' : h < 12 ? 'dia' : 'tarde'
+  })(new Date().getHours())
+</script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="abertura">
+  <div class="mundo">
+    <div class="ceu" data-ceu="dia"></div>
+    <div class="ceu" data-ceu="tarde"></div>
+    <div class="ceu" data-ceu="noite"></div>
+    <div class="lugares" role="group" aria-label="Lugares de Porto Lume"></div>
+  </div>
+
+  <div class="anuncio"><div>
+    <img class="logo" src="assets/logo-like-a-star.webp" width="1400" height="504" alt="TMV’s Like a Star" fetchpriority="high">
+    <h1>Em breve</h1>
+    <p>Um jogo de moda, vida cotidiana e carreira.</p>
+  </div></div>
+
+  <div class="comandos" hidden>
+    <button class="botao passear" type="button">Conhecer a cidade</button>
+    <div class="periodos" role="group" aria-label="Horário em Porto Lume">
+      <button type="button" data-periodo-botao="dia">Dia</button>
+      <button type="button" data-periodo-botao="tarde">Tarde</button>
+      <button type="button" data-periodo-botao="noite">Noite</button>
+    </div>
+  </div>
+
+  <section class="cartao" tabindex="-1" aria-labelledby="cartao-nome" hidden>
+    <h2 id="cartao-nome"></h2>
+    <p></p>
+    <div class="cartao-acoes">
+      <button type="button" class="redondo" data-ir="-1" aria-label="Lugar anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="botao" data-ir="1">Próximo lugar</button>
+      <button type="button" class="redondo" data-fechar aria-label="Voltar para a cidade toda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </section>
+</header>
+
+<main>
+  <section class="faixa visual">
+    <div class="espelho">
+      <div class="retrato"><img src="assets/visuais/cacheado-castanho.webp" width="590" height="630" alt="Personagem com cabelo castanho cacheado, sardas e sorriso"></div>
+      <button type="button" class="redondo pausa" aria-label="Pausar as personagens" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="amostras" role="group" aria-label="Exemplos de personagem" hidden></div>
+    </div>
+    <div class="texto">
+      <h2>Crie sua personagem</h2>
+      <p>Escolha tom de pele, olhos, sobrancelhas, nariz, boca, cabelo e maquiagem. Dá para mudar o visual quando quiser.</p>
+    </div>
+  </section>
+
+  <section class="faixa camarim">
+    <div class="texto">
+      <h2>Seu look. Sua estreia.</h2>
+      <p>Combine roupas, sapatos e acessórios do seu jeito. Você decide qual peça fica por cima e pode salvar seus looks favoritos.</p>
+    </div>
+
+    <div class="provador" role="group" aria-labelledby="provador-titulo">
+      <h3 id="provador-titulo">Monte um look</h3>
+      <div class="look">
+        <div class="peca" data-peca="cima"><img src="assets/roupas/blusa-onca.webp" alt="" width="368" height="520"></div>
+        <div class="peca" data-peca="baixo"><img src="assets/roupas/jeans-renda.webp" alt="" width="566" height="960"></div>
+        <div class="peca" data-peca="pes"><img src="assets/roupas/coturno.webp" alt="" width="354" height="420"></div>
+      </div>
+      <div class="setas" hidden></div>
+      <p class="legenda" aria-live="polite">Blusa de oncinha, jeans com renda e coturno</p>
+      <button class="botao sortear" type="button" hidden>Sortear um look</button>
+    </div>
+  </section>
+
+  <section class="rotina">
+    <img src="assets/tabua-tomates.webp" width="610" height="228" alt="Tábua de madeira com tomates e manjericão" loading="lazy">
+    <div>
+      <h2>Viva o dia a dia</h2>
+      <p>Cozinhe, cuide das plantas, faça as unhas, trabalhe na cafeteria e desfile na passarela. São 19 minijogos.</p>
+    </div>
+  </section>
+
+  <section class="ligacao">
+    <div class="texto">
+      <h2>Comece sua carreira de modelo</h2>
+      <p>Você chega a Porto Lume, arruma o primeiro emprego e recebe o convite para o primeiro casting. No caminho, conhece quem vai acompanhar a sua história.</p>
+      <dl>
+        <dt>Lúcia</dt>
+        <dd>Sua mãe. Ajuda você na mudança para o apartamento.</dd>
+        <dt>Bia</dt>
+        <dd>Sua amiga. Tira a foto que você leva para o casting.</dd>
+        <dt>Vera</dt>
+        <dd>Agente de modelos. Convida você para o primeiro casting.</dd>
+      </dl>
+    </div>
+    <div class="celular" data-estado="tocando">
+      <p class="celular-status">Ligação importante</p>
+      <div class="celular-foto" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4Q35 29 60 32Q35 35 32 60Q29 35 4 32Q29 29 32 4Z"/></svg></div>
+      <p class="celular-nome">Vera</p>
+      <div class="falas" aria-live="polite"></div>
+      <div class="celular-acoes" hidden>
+        <button type="button" class="recusar">Recusar</button>
+        <button type="button" class="atender">Atender</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="familias">
+    <h2>Para as famílias</h2>
+    <p>Like a Star é feito para crianças e adolescentes. O apelido da personagem é sorteado e não há chat: as jogadoras se comunicam só por curtidas, emojis e mensagens prontas.</p>
+  </section>
+
+  <section class="final">
+    <p>Em breve</p>
+    <p>Para celular, tablet e computador.</p>
+  </section>
+</main>
+
+<footer>
+  <img src="assets/logo-like-a-star.webp" width="1400" height="504" alt="Like a Star" loading="lazy">
+</footer>
+
+<script src="pagina.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+const raiz = document.documentElement
+
+// ---------- Dia, tarde e noite ----------
+const periodos = document.querySelector('.periodos')
+const botoesPeriodo = [...periodos.querySelectorAll('button')]
+
+function mostrarPeriodo(periodo) {
+  raiz.dataset.periodo = periodo
+  for (const b of botoesPeriodo) b.setAttribute('aria-pressed', b.dataset.periodoBotao === periodo)
+}
+periodos.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (b) mostrarPeriodo(b.dataset.periodoBotao)
+})
+mostrarPeriodo(raiz.dataset.periodo)
+document.querySelector('.comandos').hidden = false
+// Os outros dois céus só são baixados depois que a página abriu.
+addEventListener('load', () => raiz.classList.add('pronto'))
+
+// ---------- Passeio por Porto Lume ----------
+// x e y são a posição do lugar na pintura, de 0 a 1.
+const lugares = [
+  { nome: 'Casa', x: 0.223, y: 0.628, texto: 'Decore seu apartamento, cozinhe e descanse. Com o tempo, você pode comprar apartamentos melhores.' },
+  { nome: 'Cafeteria', x: 0.195, y: 0.792, texto: 'Seu primeiro emprego. Prepare os pedidos e atenda os clientes para ganhar dinheiro.' },
+  { nome: 'Parque', x: 0.436, y: 0.712, texto: 'Ande de bicicleta, faça piquenique, tire fotos e adote um bichinho de estimação.' },
+  { nome: 'Shopping', x: 0.7, y: 0.645, texto: 'Visite as lojas, experimente as roupas e compre peças novas para o seu armário.' },
+  { nome: 'Salão', x: 0.573, y: 0.783, texto: 'Mude o corte de cabelo, faça as unhas e escolha a maquiagem.' },
+  { nome: 'Mercado', x: 0.475, y: 0.807, texto: 'Compre ingredientes para cozinhar em casa.' },
+  { nome: 'Academia', x: 0.648, y: 0.783, texto: 'Treine para melhorar o condicionamento físico da sua personagem.' },
+  { nome: 'Faculdade', x: 0.477, y: 0.635, texto: 'Estude moda. O diploma libera trabalhos que pagam mais.' },
+  { nome: 'Banco', x: 0.762, y: 0.768, texto: 'Guarde o dinheiro que você ganhar nos trabalhos.' },
+  { nome: 'Aeroporto', x: 0.241, y: 0.553, texto: 'Conheça os destinos que vão chegar ao jogo no futuro.' },
+]
+const estrela = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13.2 10.8 23 12Q13.2 13.2 12 23Q10.8 13.2 1 12Q10.8 10.8 12 1Z"/></svg>'
+const abertura = document.querySelector('.abertura')
+const mundo = abertura.querySelector('.mundo')
+const grupo = abertura.querySelector('.lugares')
+const cartao = abertura.querySelector('.cartao')
+const comandos = abertura.querySelector('.comandos')
+const PINTURA = [1983, 1253]
+let visitando = -1
+let origem = null
+
+const pinos = lugares.map((l, i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.innerHTML = `${estrela}<span>${l.nome}</span>`
+  b.style.left = `${l.x * 100}%`
+  b.style.top = `${l.y * 100}%`
+  b.addEventListener('click', () => visitar(i, b))
+  grupo.append(b)
+  return b
+})
+
+const limitar = (v, min, max) => Math.min(max, Math.max(min, v))
+function enquadrar() {
+  const L = abertura.clientWidth
+  const A = abertura.clientHeight
+  const escala = Math.max(L / PINTURA[0], A / PINTURA[1])
+  const l = PINTURA[0] * escala
+  const a = PINTURA[1] * escala
+  const lugar = lugares[visitando]
+  const zoom = lugar ? (L < 700 ? 1.3 : 1.7) : 1
+  // Sem visita: cidade inteira, deslocada para o anúncio ficar no céu livre.
+  let x = -(l - L) * (L >= 600 && L / A < 1.25 ? 0.74 : 0.58)
+  let y = A - a
+  if (lugar) {
+    // Celular deitado: cartão ao lado, no lado oposto ao do lugar. Nos outros, embaixo.
+    const direita = lugar.x > 0.5
+    cartao.classList.toggle('esquerda', direita)
+    const aoLado = matchMedia('(max-height: 500px) and (orientation: landscape)').matches
+    const largura = aoLado ? L - cartao.offsetWidth - 20 : L
+    const altura = aoLado ? A : A - cartao.offsetHeight - 20
+    const px = lugar.x * l * zoom
+    const py = lugar.y * a * zoom
+    x = limitar((aoLado && direita ? L - largura / 2 : largura / 2) - px, L - l * zoom, 0)
+    y = limitar(altura * 0.4 - py, A - a * zoom, 0)
+    // O pino nunca fica atrás do cartão, mesmo que a pintura termine antes da tela.
+    y = Math.min(y, altura - 60 - py)
+  }
+  mundo.style.inset = 'auto'
+  mundo.style.width = `${l}px`
+  mundo.style.height = `${a}px`
+  mundo.style.left = mundo.style.top = '0'
+  mundo.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`
+  mundo.style.setProperty('--inverso', 1 / zoom)
+  grupo.classList.toggle('curto', l * zoom < 1200)
+}
+function visitar(i, quem) {
+  const abrindo = visitando < 0
+  if (abrindo) origem = quem
+  visitando = (i + lugares.length) % lugares.length
+  const { nome, texto } = lugares[visitando]
+  cartao.querySelector('h2').textContent = nome
+  cartao.querySelector('p').textContent = texto
+  cartao.hidden = false
+  comandos.hidden = true
+  abertura.classList.add('passeando')
+  pinos.forEach((p, n) => p.setAttribute('aria-pressed', n === visitando))
+  mundo.classList.add('anda')
+  enquadrar()
+  if (abrindo && innerHeight < abertura.offsetHeight + 1) abertura.scrollIntoView({ block: 'start' })
+  if (abrindo || pinos.includes(quem)) cartao.focus({ preventScroll: true })
+}
+function sair() {
+  visitando = -1
+  cartao.hidden = true
+  comandos.hidden = false
+  abertura.classList.remove('passeando')
+  pinos.forEach((p) => p.setAttribute('aria-pressed', false))
+  enquadrar()
+  origem?.focus({ preventScroll: true })
+}
+abertura.querySelector('.passear').addEventListener('click', (e) => visitar(0, e.currentTarget))
+for (const b of cartao.querySelectorAll('[data-ir]'))
+  b.addEventListener('click', () => visitar(visitando + Number(b.dataset.ir), b))
+cartao.querySelector('[data-fechar]').addEventListener('click', sair)
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && visitando >= 0) sair() })
+new ResizeObserver(() => { mundo.classList.remove('anda'); enquadrar() }).observe(abertura)
+
+// ---------- Espelho ----------
+const visuais = [
+  ['cacheado-castanho', 'cabelo castanho cacheado, sardas e sorriso'],
+  ['rosa-coque', 'cabelo rosa com coque e batom preto'],
+  ['preto-liso', 'cabelo preto liso e óculos'],
+  ['verde-trancado', 'pele negra, cabelo verde texturizado e óculos'],
+  ['ruivo-mechas', 'cabelo ruivo com franja e mechas loiras'],
+  ['castanho-liso', 'pele morena, cabelo castanho liso e olhos violeta'],
+  ['franja-ondas', 'cabelo castanho ondulado com franja e batom vermelho'],
+  ['castanho-curto', 'cabelo castanho curto de pontas viradas'],
+]
+const TEMPO = 3000 // milissegundos em cada boneca
+const espelho = document.querySelector('.espelho')
+const retrato = espelho.querySelector('.retrato')
+const amostras = espelho.querySelector('.amostras')
+const pausa = espelho.querySelector('.pausa')
+let visual = 0
+
+function mostrarVisual(i) {
+  visual = i
+  const [arquivo, nome] = visuais[i]
+  const img = new Image(590, 630)
+  img.alt = `Personagem com ${nome}`
+  img.src = `assets/visuais/${arquivo}.webp`
+  // Só troca com a imagem pronta; a nova aparece por cima da anterior.
+  img.decode().catch(() => {}).then(() => {
+    if (visual !== i) return
+    const antigas = retrato.querySelectorAll('img')
+    img.className = 'surge'
+    retrato.append(img)
+    setTimeout(() => antigas.forEach((o) => o.remove()), 600)
+  })
+  ;[...amostras.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i))
+}
+visuais.forEach(([arquivo, nome], i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.setAttribute('aria-label', `Personagem com ${nome}`)
+  b.setAttribute('aria-pressed', i === 0)
+  b.innerHTML = `<img src="assets/visuais/${arquivo}.webp" alt="" loading="lazy">`
+  b.addEventListener('click', () => { mostrarVisual(i); agendar() })
+  amostras.append(b)
+})
+amostras.hidden = pausa.hidden = false
+
+// Passa sozinho só com a seção na tela, e espera enquanto o mouse está em cima.
+let relogio
+let naTela = false
+let emCima = false
+let pausado = matchMedia('(prefers-reduced-motion: reduce)').matches
+function agendar() {
+  clearInterval(relogio)
+  if (naTela && !emCima && !pausado)
+    relogio = setInterval(() => mostrarVisual((visual + 1) % visuais.length), TEMPO)
+}
+function pausar(sim) {
+  pausado = sim
+  pausa.setAttribute('aria-label', sim ? 'Passar as personagens sozinho' : 'Pausar as personagens')
+  pausa.querySelector('path').setAttribute('d', sim ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14')
+  agendar()
+}
+pausa.addEventListener('click', () => pausar(!pausado))
+for (const [evento, dentro] of [['pointerenter', true], ['pointerleave', false]])
+  espelho.addEventListener(evento, (e) => {
+    if (e.pointerType !== 'mouse') return
+    emCima = dentro
+    agendar()
+  })
+new IntersectionObserver(([e]) => { naTela = e.isIntersecting; agendar() }, { threshold: 0.3 }).observe(espelho)
+pausar(pausado)
+
+// ---------- Provador ----------
+// Para pôr uma peça nova: salve a imagem em assets/roupas e acrescente uma linha.
+// altura = tamanho no provador; encosta = quanto a peça sobe (negativo) ou desce.
+const pecas = {
+  cima: [
+    { img: 'blusa-onca', nome: 'Blusa de oncinha', altura: 235 },
+    { img: 'blusa-poa', nome: 'Blusa de poá', altura: 205 },
+    { img: 'blusa-borboleta', nome: 'Blusa de borboleta', altura: 205 },
+    { img: 'blusa-marfim', nome: 'Blusa marfim', altura: 225 },
+    { img: 'colete', nome: 'Colete', altura: 205 },
+  ],
+  baixo: [
+    { img: 'jeans-renda', nome: 'jeans com renda', altura: 370, pes: -38 },
+    { img: 'saia', nome: 'saia de babado', altura: 235, pes: 42 },
+    { img: 'jeans-dragao', nome: 'jeans dragão', altura: 370, pes: -38 },
+    { img: 'shorts', nome: 'shorts xadrez', altura: 142, pes: 112 },
+    { img: 'jeans-nevoa', nome: 'jeans névoa', altura: 370, pes: -38 },
+  ],
+  pes: [
+    { img: 'coturno', nome: 'coturno', altura: 112 },
+    { img: 'bota', nome: 'bota de cano alto', altura: 150 },
+    { img: 'mocassim', nome: 'mocassim', altura: 74 },
+  ],
+}
+const rotulos = { cima: 'parte de cima', baixo: 'parte de baixo', pes: 'calçado' }
+const alturaSeta = { cima: 100, baixo: 320, pes: 530 }
+const atual = { cima: 0, baixo: 0, pes: 0 }
+const provador = document.querySelector('.provador')
+const look = provador.querySelector('.look')
+const setas = provador.querySelector('.setas')
+const endereco = (p) => `assets/roupas/${p.img}.webp`
+
+function vestir(parte, animar) {
+  const caixa = look.querySelector(`[data-peca="${parte}"]`)
+  const peca = pecas[parte][atual[parte]]
+  const img = new Image()
+  img.alt = ''
+  img.src = endereco(peca)
+  caixa.style.setProperty('--altura', peca.altura)
+  if (animar) img.className = 'troca'
+  caixa.replaceChildren(img)
+}
+function atualizar() {
+  const [c, b, p] = ['cima', 'baixo', 'pes'].map((x) => pecas[x][atual[x]])
+  // Quem calça bota alta de calça comprida esconde o cano: só a ponta aparece.
+  const longa = b.pes < 0
+  look.querySelector('[data-peca="pes"]').style.marginTop =
+    `calc(${longa ? 62 - p.altura : b.pes + 112 - p.altura} * var(--u))`
+  provador.querySelector('.legenda').textContent = `${c.nome}, ${b.nome} e ${p.nome}`
+}
+function trocar(parte, passo) {
+  const n = pecas[parte].length
+  atual[parte] = (atual[parte] + passo + n) % n
+  vestir(parte, true)
+  atualizar()
+}
+
+for (const parte of Object.keys(pecas)) {
+  for (const passo of [-1, 1]) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'redondo'
+    b.setAttribute('aria-label', `${passo < 0 ? 'Voltar' : 'Trocar'} ${rotulos[parte]}`)
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${passo < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`
+    b.style[passo < 0 ? 'left' : 'right'] = '0'
+    b.style.top = `calc(${alturaSeta[parte]} * var(--u) - 24px)`
+    b.addEventListener('click', () => trocar(parte, passo))
+    setas.append(b)
+  }
+  vestir(parte)
+}
+look.append(setas)
+atualizar()
+setas.hidden = false
+
+const sortear = provador.querySelector('.sortear')
+sortear.hidden = false
+sortear.addEventListener('click', () => {
+  // Cada parte anda pelo menos uma peça, então o look sempre muda.
+  for (const parte of Object.keys(pecas))
+    trocar(parte, 1 + Math.floor(Math.random() * (pecas[parte].length - 1)))
+})
+
+// Baixa as outras peças quando o provador se aproxima da tela.
+new IntersectionObserver((entradas, obs) => {
+  if (!entradas.some((e) => e.isIntersecting)) return
+  obs.disconnect()
+  for (const p of Object.values(pecas).flat()) new Image().src = endereco(p)
+}, { rootMargin: '400px' }).observe(provador)
+
+// ---------- Ligação da Vera ----------
+const falas = [
+  'Oi, aqui é a Vera!',
+  'Tenho notícias do seu casting.',
+  'Você pode falar agora?',
+]
+const celular = document.querySelector('.celular')
+const status = celular.querySelector('.celular-status')
+const conversa = celular.querySelector('.falas')
+const acoes = celular.querySelector('.celular-acoes')
+const [recusar, atender] = acoes.children
+acoes.hidden = false
+
+function dizer(texto, aviso) {
+  const p = document.createElement('p')
+  p.textContent = texto
+  if (aviso) p.className = 'aviso'
+  conversa.append(p)
+}
+function encerrar(titulo, texto) {
+  status.textContent = titulo
+  conversa.replaceChildren()
+  dizer(texto, true)
+  acoes.hidden = false
+  recusar.hidden = true
+  atender.textContent = 'Ligar de volta'
+}
+atender.addEventListener('click', () => {
+  celular.classList.remove('chama')
+  conversa.replaceChildren()
+  status.textContent = 'Em ligação'
+  acoes.hidden = true
+  falas.forEach((f, i) => setTimeout(dizer, 500 + i * 2000, f))
+  setTimeout(encerrar, 500 + falas.length * 2000 + 900, 'Ligação encerrada', 'Continua no jogo. Em breve.')
+})
+recusar.addEventListener('click', () => {
+  celular.classList.remove('chama')
+  encerrar('Chamada perdida', 'Vera ligou para você.')
+})
+new IntersectionObserver((entradas, obs) => {
+  if (!entradas.some((e) => e.isIntersecting)) return
+  obs.disconnect()
+  celular.classList.add('chama')
+}, { threshold: 0.6 }).observe(celular)
