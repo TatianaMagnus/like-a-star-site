@@ -20,16 +20,16 @@ addEventListener('load', () => raiz.classList.add('pronto'))
 // ---------- Passeio por Porto Lume ----------
 // x e y são a posição do lugar na pintura, de 0 a 1.
 const lugares = [
-  { nome: 'Casa', x: 0.223, y: 0.628, texto: 'Você começa numa kitnet. Juntando dinheiro, um dia se muda para a cobertura.' },
-  { nome: 'Cafeteria', x: 0.195, y: 0.792, texto: 'O primeiro pedido é um café com leite e um pão de queijo. Capriche, que tem gorjeta.' },
-  { nome: 'Parque', x: 0.436, y: 0.712, texto: 'Tem balanço, pombos para alimentar e um gatinho para adotar. Ou você prefere o cachorro?' },
-  { nome: 'Shopping', x: 0.7, y: 0.645, texto: 'Provar é de graça. Se comprar, você já pode sair da loja usando.' },
-  { nome: 'Salão', x: 0.573, y: 0.783, texto: 'O corte que você compra aqui é seu. Depois dá para usar em casa, sem pagar de novo.' },
-  { nome: 'Mercado', x: 0.475, y: 0.807, texto: 'No caixa, sempre tem piada. O que o tomate foi fazer no banco? Tirar extrato!' },
-  { nome: 'Academia', x: 0.648, y: 0.783, texto: 'Quem treina trabalha mais rápido na cafeteria. No máximo do condicionamento, o café sai na hora.' },
-  { nome: 'Faculdade', x: 0.477, y: 0.635, texto: 'O curso é de moda e as aulas são de graça. Com o diploma, aparecem trabalhos que pagam mais.' },
-  { nome: 'Banco', x: 0.762, y: 0.768, texto: 'O dinheiro guardado aqui não rende. Mas ajuda a não gastar tudo em sapato antes de comprar a casa nova.' },
-  { nome: 'Aeroporto', x: 0.241, y: 0.553, texto: 'Os voos ainda não abriram. Por enquanto, dá para ver um avião decolar.' },
+  { nome: 'Casa', x: 0.223, y: 0.628, texto: 'Começa como kitnet. Dá para decorar e, mais para a frente, morar numa cobertura.' },
+  { nome: 'Cafeteria', x: 0.195, y: 0.792, texto: 'Seu primeiro emprego. Se atender rápido, ganha gorjeta.' },
+  { nome: 'Parque', x: 0.436, y: 0.712, texto: 'Aqui você adota um gato ou um cachorro. Também tem balanço e bicicleta.' },
+  { nome: 'Shopping', x: 0.7, y: 0.645, texto: 'As lojas de roupa ficam aqui. Dá para provar tudo antes de comprar.' },
+  { nome: 'Salão', x: 0.573, y: 0.783, texto: 'Cabelo, unha e maquiagem. O que você compra dá para usar em casa depois.' },
+  { nome: 'Mercado', x: 0.475, y: 0.807, texto: 'Compre comida para cozinhar em casa. O caixa conta piadas ruins.' },
+  { nome: 'Academia', x: 0.648, y: 0.783, texto: 'Treinar deixa você mais rápida no trabalho.' },
+  { nome: 'Faculdade', x: 0.477, y: 0.635, texto: 'Curso de moda, de graça. Com o diploma, os trabalhos pagam mais.' },
+  { nome: 'Banco', x: 0.762, y: 0.768, texto: 'Junte dinheiro aqui para comprar um apartamento maior.' },
+  { nome: 'Aeroporto', x: 0.241, y: 0.553, texto: 'Ainda não dá para viajar. Outras cidades vêm depois.' },
 ]
 const estrela = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13.2 10.8 23 12Q13.2 13.2 12 23Q10.8 13.2 1 12Q10.8 10.8 12 1Z"/></svg>'
 const abertura = document.querySelector('.abertura')
@@ -196,29 +196,33 @@ pausar(pausado)
 // ---------- Provador ----------
 // Para pôr uma peça nova: salve a imagem em assets/roupas e acrescente uma linha.
 // altura = tamanho no provador; encosta = quanto a peça sobe (negativo) ou desce.
+// Medidas de uma mesma boneca, em unidades --u: a cintura fica em CINTURA e o
+// chão no fim do pé. `sobra` é quanto a blusa passa da cintura; `chao`, onde o
+// calçado pisa; `abre`, quanto cada pé se afasta para cair sob a barra da calça.
+const CINTURA = 172
 const pecas = {
   cima: [
-    { img: 'blusa-onca', nome: 'Blusa de oncinha', altura: 235 },
-    { img: 'blusa-poa', nome: 'Blusa de poá', altura: 205 },
-    { img: 'blusa-borboleta', nome: 'Blusa de borboleta', altura: 205 },
-    { img: 'blusa-marfim', nome: 'Blusa marfim', altura: 225 },
-    { img: 'colete', nome: 'Colete', altura: 205 },
+    { img: 'blusa-onca', nome: 'Blusa de oncinha', altura: 240, sobra: 70 },
+    { img: 'blusa-poa', nome: 'Blusa de poá', altura: 206, sobra: 38 },
+    { img: 'blusa-borboleta', nome: 'Blusa de borboleta', altura: 202, sobra: 36 },
+    { img: 'blusa-marfim', nome: 'Blusa marfim', altura: 230, sobra: 60 },
+    { img: 'colete', nome: 'Colete', altura: 206, sobra: 42 },
   ],
   baixo: [
-    { img: 'jeans-renda', nome: 'jeans com renda', altura: 370, pes: -38 },
-    { img: 'saia', nome: 'saia de babado', altura: 235, pes: 42 },
-    { img: 'jeans-dragao', nome: 'jeans dragão', altura: 370, pes: -38 },
-    { img: 'shorts', nome: 'shorts xadrez', altura: 142, pes: 112 },
-    { img: 'jeans-nevoa', nome: 'jeans névoa', altura: 370, pes: -38 },
+    { img: 'jeans-renda', nome: 'jeans com renda', altura: 430, largura: 278, chao: 654, abre: 28 },
+    { img: 'saia', nome: 'saia de babado', altura: 262, chao: 630, abre: 0 },
+    { img: 'jeans-dragao', nome: 'jeans dragão', altura: 430, chao: 654, abre: 14 },
+    { img: 'shorts', nome: 'shorts xadrez', altura: 142, chao: 570, abre: 6 },
+    { img: 'jeans-nevoa', nome: 'jeans névoa', altura: 430, chao: 654, abre: 22 },
   ],
   pes: [
-    { img: 'coturno', nome: 'coturno', altura: 112 },
-    { img: 'bota', nome: 'bota de cano alto', altura: 150 },
-    { img: 'mocassim', nome: 'mocassim', altura: 74 },
+    { img: 'coturno', nome: 'coturno', altura: 172 },
+    { img: 'bota', nome: 'bota de cano alto', altura: 190 },
+    { img: 'mocassim', nome: 'mocassim', altura: 88 },
   ],
 }
 const rotulos = { cima: 'parte de cima', baixo: 'parte de baixo', pes: 'calçado' }
-const alturaSeta = { cima: 100, baixo: 320, pes: 530 }
+const alturaSeta = { cima: 90, baixo: 330, pes: 600 }
 const atual = { cima: 0, baixo: 0, pes: 0 }
 const provador = document.querySelector('.provador')
 const look = provador.querySelector('.look')
@@ -228,19 +232,29 @@ const endereco = (p) => `assets/roupas/${p.img}.webp`
 function vestir(parte, animar) {
   const caixa = look.querySelector(`[data-peca="${parte}"]`)
   const peca = pecas[parte][atual[parte]]
-  const img = new Image()
-  img.alt = ''
-  img.src = endereco(peca)
+  // O par de calçados é uma imagem só: cada metade é um pé.
+  const imgs = Array.from({ length: parte === 'pes' ? 2 : 1 }, () => {
+    const img = new Image()
+    img.alt = ''
+    img.src = endereco(peca)
+    return img
+  })
   caixa.style.setProperty('--altura', peca.altura)
-  if (animar) img.className = 'troca'
-  caixa.replaceChildren(img)
+  caixa.style.setProperty('--largura', peca.largura ? `calc(${peca.largura} * var(--u))` : 'auto')
+  caixa.classList.remove('troca')
+  if (animar) {
+    void caixa.offsetWidth
+    caixa.classList.add('troca')
+  }
+  caixa.replaceChildren(...imgs)
 }
 function atualizar() {
   const [c, b, p] = ['cima', 'baixo', 'pes'].map((x) => pecas[x][atual[x]])
-  // Quem calça bota alta de calça comprida esconde o cano: só a ponta aparece.
-  const longa = b.pes < 0
-  look.querySelector('[data-peca="pes"]').style.marginTop =
-    `calc(${longa ? 62 - p.altura : b.pes + 112 - p.altura} * var(--u))`
+  look.querySelector('[data-peca="cima"]').style.setProperty('--topo', CINTURA + c.sobra - c.altura)
+  const pes = look.querySelector('[data-peca="pes"]')
+  // Com a perna de fora, calçado baixo sobe para não ficar solto lá embaixo.
+  pes.style.setProperty('--topo', Math.min(b.chao - p.altura, CINTURA + 12 + b.altura + 56))
+  pes.style.setProperty('--abre', b.abre)
   provador.querySelector('.legenda').textContent = `${c.nome}, ${b.nome} e ${p.nome}`
 }
 function trocar(parte, passo) {
@@ -285,9 +299,9 @@ new IntersectionObserver((entradas, obs) => {
 
 // ---------- Ligação da Vera ----------
 const falas = [
-  'Oi, é a Vera, lá do café!',
-  'Tenho uma novidade para você.',
-  'Está sentada?',
+  'Oi, aqui é a Vera.',
+  'É sobre o seu casting.',
+  'Tenho uma resposta.',
 ]
 const celular = document.querySelector('.celular')
 const status = celular.querySelector('.celular-status')
@@ -316,11 +330,11 @@ atender.addEventListener('click', () => {
   status.textContent = 'Em ligação'
   acoes.hidden = true
   falas.forEach((f, i) => setTimeout(dizer, 500 + i * 2000, f))
-  setTimeout(encerrar, 500 + falas.length * 2000 + 900, 'A ligação caiu', 'O resto ela conta no jogo.')
+  setTimeout(encerrar, 500 + falas.length * 2000 + 900, 'Ligação encerrada', '')
 })
 recusar.addEventListener('click', () => {
   celular.classList.remove('chama')
-  encerrar('Chamada perdida', 'Era a Vera. Liga de volta!')
+  encerrar('Chamada perdida', '')
 })
 new IntersectionObserver((entradas, obs) => {
   if (!entradas.some((e) => e.isIntersecting)) return
