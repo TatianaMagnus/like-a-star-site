@@ -20,16 +20,16 @@ addEventListener('load', () => raiz.classList.add('pronto'))
 // ---------- Passeio por Porto Lume ----------
 // x e y são a posição do lugar na pintura, de 0 a 1.
 const lugares = [
-  { nome: 'Casa', x: 0.223, y: 0.628, texto: 'Decore seu apartamento, cozinhe e descanse. Com o tempo, você pode comprar apartamentos melhores.' },
-  { nome: 'Cafeteria', x: 0.195, y: 0.792, texto: 'Seu primeiro emprego. Prepare os pedidos e atenda os clientes para ganhar dinheiro.' },
-  { nome: 'Parque', x: 0.436, y: 0.712, texto: 'Ande de bicicleta, faça piquenique, tire fotos e adote um bichinho de estimação.' },
-  { nome: 'Shopping', x: 0.7, y: 0.645, texto: 'Visite as lojas, experimente as roupas e compre peças novas para o seu armário.' },
-  { nome: 'Salão', x: 0.573, y: 0.783, texto: 'Mude o corte de cabelo, faça as unhas e escolha a maquiagem.' },
-  { nome: 'Mercado', x: 0.475, y: 0.807, texto: 'Compre ingredientes para cozinhar em casa.' },
-  { nome: 'Academia', x: 0.648, y: 0.783, texto: 'Treine para melhorar o condicionamento físico da sua personagem.' },
-  { nome: 'Faculdade', x: 0.477, y: 0.635, texto: 'Estude moda. O diploma libera trabalhos que pagam mais.' },
-  { nome: 'Banco', x: 0.762, y: 0.768, texto: 'Guarde o dinheiro que você ganhar nos trabalhos.' },
-  { nome: 'Aeroporto', x: 0.241, y: 0.553, texto: 'Conheça os destinos que vão chegar ao jogo no futuro.' },
+  { nome: 'Casa', x: 0.223, y: 0.628, texto: 'Você começa numa kitnet. Juntando dinheiro, um dia se muda para a cobertura.' },
+  { nome: 'Cafeteria', x: 0.195, y: 0.792, texto: 'O primeiro pedido é um café com leite e um pão de queijo. Capriche, que tem gorjeta.' },
+  { nome: 'Parque', x: 0.436, y: 0.712, texto: 'Tem balanço, pombos para alimentar e um gatinho para adotar. Ou você prefere o cachorro?' },
+  { nome: 'Shopping', x: 0.7, y: 0.645, texto: 'Provar é de graça. Se comprar, você já pode sair da loja usando.' },
+  { nome: 'Salão', x: 0.573, y: 0.783, texto: 'O corte que você compra aqui é seu. Depois dá para usar em casa, sem pagar de novo.' },
+  { nome: 'Mercado', x: 0.475, y: 0.807, texto: 'No caixa, sempre tem piada. O que o tomate foi fazer no banco? Tirar extrato!' },
+  { nome: 'Academia', x: 0.648, y: 0.783, texto: 'Quem treina trabalha mais rápido na cafeteria. No máximo do condicionamento, o café sai na hora.' },
+  { nome: 'Faculdade', x: 0.477, y: 0.635, texto: 'O curso é de moda e as aulas são de graça. Com o diploma, aparecem trabalhos que pagam mais.' },
+  { nome: 'Banco', x: 0.762, y: 0.768, texto: 'O dinheiro guardado aqui não rende. Mas ajuda a não gastar tudo em sapato antes de comprar a casa nova.' },
+  { nome: 'Aeroporto', x: 0.241, y: 0.553, texto: 'Os voos ainda não abriram. Por enquanto, dá para ver um avião decolar.' },
 ]
 const estrela = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13.2 10.8 23 12Q13.2 13.2 12 23Q10.8 13.2 1 12Q10.8 10.8 12 1Z"/></svg>'
 const abertura = document.querySelector('.abertura')
@@ -285,9 +285,9 @@ new IntersectionObserver((entradas, obs) => {
 
 // ---------- Ligação da Vera ----------
 const falas = [
-  'Oi, aqui é a Vera!',
-  'Tenho notícias do seu casting.',
-  'Você pode falar agora?',
+  'Oi, é a Vera, lá do café!',
+  'Tenho uma novidade para você.',
+  'Está sentada?',
 ]
 const celular = document.querySelector('.celular')
 const status = celular.querySelector('.celular-status')
@@ -316,11 +316,11 @@ atender.addEventListener('click', () => {
   status.textContent = 'Em ligação'
   acoes.hidden = true
   falas.forEach((f, i) => setTimeout(dizer, 500 + i * 2000, f))
-  setTimeout(encerrar, 500 + falas.length * 2000 + 900, 'Ligação encerrada', 'Continua no jogo. Em breve.')
+  setTimeout(encerrar, 500 + falas.length * 2000 + 900, 'A ligação caiu', 'O resto ela conta no jogo.')
 })
 recusar.addEventListener('click', () => {
   celular.classList.remove('chama')
-  encerrar('Chamada perdida', 'Vera ligou para você.')
+  encerrar('Chamada perdida', 'Era a Vera. Liga de volta!')
 })
 new IntersectionObserver((entradas, obs) => {
   if (!entradas.some((e) => e.isIntersecting)) return
