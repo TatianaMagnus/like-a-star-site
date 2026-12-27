@@ -110,12 +110,10 @@ h3 { font: italic 600 30px/1.15 var(--editorial); letter-spacing: -.03em; text-w
 /* --u é a unidade de medida das roupas: tudo cresce junto */
 .look { --u: 1px; position: relative; height: calc(660 * var(--u)); margin-top: 20px }
 .peca { position: absolute; inset: calc(var(--topo) * var(--u)) 0 auto; display: grid; justify-items: center }
-.peca img { grid-area: 1 / 1; max-width: none; width: var(--largura, auto); height: calc(var(--altura) * var(--u)) }
-.peca[data-peca='cima'] { z-index: 3; --altura: 240; --topo: 2 }
-.peca[data-peca='baixo'] { z-index: 2; --altura: 430; --largura: calc(278 * var(--u)); --topo: 184 }
-.peca[data-peca='pes'] { z-index: 1; --altura: 172; --topo: 482; --abre: 28 }
-.peca[data-peca='pes'] img:nth-child(1):not(:only-child) { clip-path: inset(0 50% 0 0); transform: translateX(calc(var(--abre) * -1 * var(--u))) }
-.peca[data-peca='pes'] img:nth-child(2) { clip-path: inset(0 0 0 50%); transform: translateX(calc(var(--abre) * var(--u))) }
+.peca img { grid-area: 1 / 1; max-width: none; width: auto; height: calc(var(--altura) * var(--u)) }
+.peca[data-peca='cima'] { z-index: 3; --altura: 215; --topo: 22 }
+.peca[data-peca='baixo'] { z-index: 2; --altura: 461.5; --topo: 181.5 }
+.peca[data-peca='pes'] { z-index: 1; --altura: 103; --topo: 553.5 }
 .troca { animation: vestir .28s ease-out }
 @keyframes vestir { from { opacity: 0; transform: translateY(-10px) } }
 

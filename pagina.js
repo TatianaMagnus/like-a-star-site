@@ -195,30 +195,30 @@ pausar(pausado)
 
 // ---------- Provador ----------
 // Para pôr uma peça nova: salve a imagem em assets/roupas e acrescente uma linha.
-// altura = tamanho no provador; encosta = quanto a peça sobe (negativo) ou desce.
-// Medidas de uma mesma boneca, em unidades --u: a cintura fica em CINTURA e o
-// chão no fim do pé. `sobra` é quanto a blusa passa da cintura; `chao`, onde o
-// calçado pisa; `abre`, quanto cada pé se afasta para cair sob a barra da calça.
-const CINTURA = 172
+// As peças vêm do jogo, na posição em que ficam no corpo da modelo. topo e altura
+// estão em unidades --u: (y no jogo - 318) / 2,16 e (altura no jogo) / 2,16.
+// As três blusas curtas descem 10 a mais: sem a boneca, a fresta de pele na cintura
+// pareceria um buraco.
+// O centro da imagem é o eixo do corpo (x = 598 no jogo).
 const pecas = {
   cima: [
-    { img: 'blusa-onca', nome: 'Blusa de oncinha', altura: 240, sobra: 70 },
-    { img: 'blusa-poa', nome: 'Blusa de poá', altura: 206, sobra: 38 },
-    { img: 'blusa-borboleta', nome: 'Blusa de borboleta', altura: 202, sobra: 36 },
-    { img: 'blusa-marfim', nome: 'Blusa marfim', altura: 230, sobra: 60 },
-    { img: 'colete', nome: 'Colete', altura: 206, sobra: 42 },
+    { img: 'blusa-selva', nome: 'Blusa Selva', topo: 22, altura: 215 },
+    { img: 'blusa-confete', nome: 'Blusa Confete', topo: 10, altura: 188.5 },
+    { img: 'blusa-psique', nome: 'Blusa Psique', topo: 31.5, altura: 167 },
+    { img: 'blusa-nuvem', nome: 'Blusa Nuvem', topo: 22, altura: 243 },
+    { img: 'colete-bruma', nome: 'Colete Bruma', topo: 25.5, altura: 180 },
   ],
   baixo: [
-    { img: 'jeans-renda', nome: 'jeans com renda', altura: 430, largura: 278, chao: 654, abre: 28 },
-    { img: 'saia', nome: 'saia de babado', altura: 262, chao: 630, abre: 0 },
-    { img: 'jeans-dragao', nome: 'jeans dragão', altura: 430, chao: 654, abre: 14 },
-    { img: 'shorts', nome: 'shorts xadrez', altura: 142, chao: 570, abre: 6 },
-    { img: 'jeans-nevoa', nome: 'jeans névoa', altura: 430, chao: 654, abre: 22 },
+    { img: 'jeans-flare-noite', nome: 'Calça Flare Noite', topo: 181.5, altura: 461.5 },
+    { img: 'saia-bruma', nome: 'Saia Bruma', topo: 185, altura: 255 },
+    { img: 'jeans-arabesco', nome: 'Jeans Arabesco', topo: 183, altura: 461.5 },
+    { img: 'saia-rebelde', nome: 'Minissaia Rebelde', topo: 179.5, altura: 105.5 },
+    { img: 'jeans-grafite', nome: 'Jeans Grafite', topo: 183, altura: 461.5 },
   ],
   pes: [
-    { img: 'coturno', nome: 'coturno', altura: 172 },
-    { img: 'bota', nome: 'bota de cano alto', altura: 190 },
-    { img: 'mocassim', nome: 'mocassim', altura: 88 },
+    { img: 'coturno-breu', nome: 'Coturno Breu', topo: 553.5, altura: 103 },
+    { img: 'bota-bruma', nome: 'Botas Bruma', topo: 490.5, altura: 165 },
+    { img: 'tenis-dueto', nome: 'Tênis Dueto', topo: 590, altura: 72.5 },
   ],
 }
 const rotulos = { cima: 'parte de cima', baixo: 'parte de baixo', pes: 'calçado' }
@@ -232,29 +232,22 @@ const endereco = (p) => `assets/roupas/${p.img}.webp`
 function vestir(parte, animar) {
   const caixa = look.querySelector(`[data-peca="${parte}"]`)
   const peca = pecas[parte][atual[parte]]
-  // O par de calçados é uma imagem só: cada metade é um pé.
-  const imgs = Array.from({ length: parte === 'pes' ? 2 : 1 }, () => {
-    const img = new Image()
-    img.alt = ''
-    img.src = endereco(peca)
-    return img
-  })
+  const img = new Image()
+  img.alt = ''
+  img.src = endereco(peca)
   caixa.style.setProperty('--altura', peca.altura)
-  caixa.style.setProperty('--largura', peca.largura ? `calc(${peca.largura} * var(--u))` : 'auto')
+  caixa.style.setProperty('--topo', peca.topo)
   caixa.classList.remove('troca')
   if (animar) {
     void caixa.offsetWidth
     caixa.classList.add('troca')
   }
-  caixa.replaceChildren(...imgs)
+  caixa.replaceChildren(img)
 }
 function atualizar() {
   const [c, b, p] = ['cima', 'baixo', 'pes'].map((x) => pecas[x][atual[x]])
-  look.querySelector('[data-peca="cima"]').style.setProperty('--topo', CINTURA + c.sobra - c.altura)
-  const pes = look.querySelector('[data-peca="pes"]')
-  // Com a perna de fora, calçado baixo sobe para não ficar solto lá embaixo.
-  pes.style.setProperty('--topo', Math.min(b.chao - p.altura, CINTURA + 12 + b.altura + 56))
-  pes.style.setProperty('--abre', b.abre)
+  // Com a perna de fora, o calçado sobe para não ficar solto lá embaixo.
+  look.querySelector('[data-peca="pes"]').style.setProperty('--topo', Math.min(p.topo, b.topo + b.altura + 56))
   provador.querySelector('.legenda').textContent = `${c.nome}, ${b.nome} e ${p.nome}`
 }
 function trocar(parte, passo) {
